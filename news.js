@@ -3,15 +3,13 @@ const headlines = document.getElementById("headlines");
 
 const apiKey = "96408ebb7ddb487ea3a0b7df3e77e71a";
 
-/* 👇 نحدد احنا فين */
 const isLocal =
   location.hostname === "localhost" ||
   location.hostname === "127.0.0.1";
 
-/* 👇 نحدد المصدر */
 const url = isLocal
   ? `https://newsapi.org/v2/everything?q=ufc OR mma&pageSize=10&apiKey=${apiKey}`
-  : "/.netlify/functions/news";
+  : "/api/news";
 
 fetch(url)
   .then(res => res.json())
@@ -20,23 +18,27 @@ fetch(url)
     container.innerHTML = "";
     headlines.innerHTML = "";
 
-    if (!data.articles) {
+    const articles = data.articles || data.items;
+
+    if (!articles) {
       container.innerHTML = "<p style='text-align:center'>❌ No News</p>";
       return;
     }
 
-    data.articles
-      .filter(a => a.urlToImage)
+    articles
+      .filter(a => a.urlToImage || a.thumbnail)
       .slice(0, 10)
       .forEach((a, index) => {
 
+        const image = a.urlToImage || a.thumbnail;
+
         const card = document.createElement("a");
-        card.href = a.url;
+        card.href = a.url || a.link;
         card.target = "_blank";
         card.className = "news-card";
 
         card.innerHTML = `
-          <img src="${a.urlToImage}">
+          <img src="${image}">
           <h3>${a.title}</h3>
         `;
 
@@ -45,7 +47,7 @@ fetch(url)
         if (index < 6) {
           const li = document.createElement("li");
           li.innerText = a.title;
-          li.onclick = () => window.open(a.url);
+          li.onclick = () => window.open(a.url || a.link);
           headlines.appendChild(li);
         }
 
